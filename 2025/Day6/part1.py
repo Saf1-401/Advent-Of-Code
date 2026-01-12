@@ -1,73 +1,25 @@
-input = open("Day6\sample.txt", "r")
-text = input.read()
-array = text.split("\n")
+from math import prod
 
-counter = 0
-start = None
-found = False 
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-arr = []
-for i in range(len(array)):
-    sub = []
-    for j in range(len(array[i])):
-        if array[i][j] == ".":
-            sub.append(".")
-        elif array[i][j] == "#":
-            sub.append("#")
-        elif array[i][j] == "^":
-            sub.append(".")
-            start = (i,j)
-    arr.append(sub)
+for j,line in enumerate(arr):
+    arr[j] = line.split(" ")
+    arr[j] = [item for item in arr[j] if item.strip() != ""]
 
-input.close()
+def eq(nums, op):
+    if op == '+':
+        return sum(nums)  
+    elif op == "*":
+        return prod(nums)
 
-def simulate(arr, start):
-    i = start[0]
-    j = start[1]
-    direction = "^"
-    travelled = 0
+total = 0
+for j in range(len(arr[0])):
+    nums = []
+    op = arr[-1][j]
+    for i in range(len(arr)-1):
+        nums.append(int(arr[i][j]))
+    
+    total += eq(nums, op)
 
-    while i != -1 and i != len(arr) and j != -1 and j != len(arr[i]):
-
-        while direction == "^" and i != -1:
-            if arr[i][j] == "#":
-                i+=1
-                direction = ">"
-                break
-            if arr[i][j] == ".":
-                arr[i][j] = "^"
-                travelled += 1
-            i -= 1
-            
-        while direction == ">" and j != len(arr[i]):
-            if arr[i][j] == "#":
-                j-=1
-                direction = "v"
-                break
-            if arr[i][j] == ".":
-                arr[i][j] = ">"
-                travelled += 1
-            j += 1
-
-        while direction == "v" and i != len(arr):
-            if arr[i][j] == "#":
-                i-=1
-                direction = "<"
-                break
-            if arr[i][j] == ".":
-                arr[i][j] = "v"
-                travelled += 1
-            i+=1
-                
-        while direction == "<" and j != -1:
-            if arr[i][j] == "#":
-                j+=1
-                direction = "^"
-                break
-            if arr[i][j] == ".":
-                arr[i][j] = "<"
-                travelled += 1
-            j -= 1
-    return travelled
-
-print(simulate(arr, start))
+print(total)

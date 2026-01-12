@@ -1,38 +1,17 @@
-input = open("Day9\input.txt", "r")
-text = input.read().strip()
+with open("sample.txt") as f:
+    arr = f.read().splitlines()
 
-blocks = []
+for i, item in enumerate(arr):
+    arr[i] = tuple([int(x) for x in item.split(',')])
 
-for i in range(len(text)):
-    if i % 2 == 0:
-        for j in range(int(text[i])):
-            blocks.append(i//2)
-    else:
-        for j in range(int(text[i])):
-            blocks.append("x")
+dists = []
+for ind1 in range(len(arr) - 1):
+    i1, j1 = arr[ind1]
+    for ind2 in range(ind1+1, len(arr)):
+        i2, j2 = arr[ind2]
+        dist = (abs(i2-i1)+1) * (abs(j2-j1)+1)
+        dists.append((dist,ind1,ind2))
 
-i = 0
-j = len(blocks) - 1
+dists.sort()
 
-while i != j:
-    while blocks[i] != 'x' and i != j:
-        i += 1
-    while blocks[j] == 'x' and i != j:
-        j -= 1
-
-    blocks[i], blocks[j] = blocks[j], blocks[i]
-
-total = 0
-i = 0
-while blocks[i] != "x":
-    total += blocks[i] * i
-    i += 1
-
-print(total)
-
-        
-
-
-
-
-input.close()
+print(dists[-1][0])

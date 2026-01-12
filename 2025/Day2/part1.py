@@ -1,23 +1,14 @@
-input = open("input.txt", "r")
+with open("input.txt") as f:
+    arr = f.read().split(',')
 
-def descending(array):
-    for i in range(len(array)-1):
-        if array[i] <= array[i+1] or array[i] - array[i+1] > 3:
-            return False
-    return True
+total = 0
+for num_range in arr:
+    a, b = num_range.split('-')
+    for i in range(int(a), int(b)+1):
+        num = str(i)
+        if num[0:len(num)//2] == num [len(num)//2:]:
+            total += i
 
-def ascending(array):
-    for i in range(len(array)-1):
-        if array[i] >= array[i+1] or array[i] - array[i+1] < -3:
-            return False
-    return True
+print(total)
 
-safe = 0
-for line in input:
-    array = [int(x) for x in line.split()]
-    if descending(array) or ascending(array):
-        safe += 1
 
-print(safe)
-
-input.close()

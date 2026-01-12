@@ -1,19 +1,20 @@
-with open("Day5/input.txt", "r") as file:
-    order_pairs, sequences = file.read().split('\n\n')
-    order_pairs = order_pairs.split('\n')
-    sequences = [sequence.split(",") for sequence in sequences.split('\n')]
+with open("input.txt") as f:
+    arr = f.read().split("\n\n")
 
-order = {}
-for pair in order_pairs:
-    num1, num2 = int(pair[:2]), int(pair[3:])
-    order.setdefault(num1, []).append(num2)
-    order.setdefault(num2, [])
+for i, item in enumerate(arr):
+    arr[i] = item.split("\n")
+ranges, ids = arr[0], list(map(int,arr[1]))
+for i, item in enumerate(ranges):
+    ranges[i] = tuple(item.split("-"))
+ranges = [(int(start), int(end)) for (start,end) in ranges]
 
-ordered = [
-    sequence for sequence in sequences
-    if all(int(sequence[i+1]) in order[int(sequence[i])] for i in range(len(sequence) - 1))
-]
+total = 0
+for id in ids:
+    for (start, end) in ranges:
+        if start <= id <= end:
+            total += 1
+            break
 
-total = sum(int(seq[len(seq) // 2]) for seq in ordered)
 
 print(total)
+

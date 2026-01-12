@@ -1,26 +1,31 @@
-with open("Day5/input.txt", "r") as file:
-    order_pairs, sequences = file.read().split('\n\n')
-    order_pairs = order_pairs.split('\n')
-    sequences = [sequence.split(",") for sequence in sequences.split('\n')]
+with open("input.txt") as f:
+    arr = f.read().split("\n\n")
 
-orders = {}
-for pair in order_pairs:
-    num1, num2 = int(pair[:2]), int(pair[3:])
-    orders.setdefault(num1, []).append(num2)
-    orders.setdefault(num2, [])
+for i, item in enumerate(arr):
+    arr[i] = item.split("\n")
+ranges = arr[0]
+for i, item in enumerate(ranges):
+    ranges[i] = tuple(item.split("-"))
+ranges = [(int(start), int(end)) for (start,end) in ranges]
 
-unordered = [
-    sequence for sequence in sequences
-    if not all(int(sequence[i+1]) in orders[int(sequence[i])] for i in range(len(sequence) - 1))
-]
+ranges.sort(reverse = True)
+final_ranges = []
 
-for sequence in unordered:
-    sorted(sequence, key=lambda num:orders[int(num)])
-    for i in range(len(sequence)):
-        for j in range(i+1, len(sequence)):
-            if int(sequence[i]) not in orders[int(sequence[j])]:
-                sequence[i], sequence[j] = sequence[j], sequence[i]
+curr = ranges.pop()
+while ranges:
+    start, end = curr
+    start1, end1 = ranges.pop()
 
-total = sum(int(seq[len(seq) // 2]) for seq in unordered)
+    if start1 <= end <= end1:
+        curr = start, end1
+    elif end < start1:
+        final_ranges.append(curr)
+        curr = (start1,end1)
+
+final_ranges.append(curr)      
+
+total = 0
+for start, end in final_ranges:
+    total += end - start + 1
 
 print(total)

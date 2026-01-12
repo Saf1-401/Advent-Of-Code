@@ -1,38 +1,25 @@
-import re
-import itertools
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-input = open("Day7\input.txt", "r")
-text = input.read()
-array = re.split("[:\n]", text)
-print(array)
+i,j = (0,arr[0].find('S'))
+visited = {}
 
-total = 0 
-operations = ['+','*', "|"]
-for i in range(0, len(array)-1, 2):
-    operands = array[i+1].split()
-    combinations = list(itertools.product(operations, repeat=len(operands)-1))
-    for j in range(len(combinations)): 
-        combinations[j] = ''.join(combinations[j])    
+def timelines(i,j):
+    if i+1 >= len(arr):
+        count = 1
 
-    for l in range(len(combinations)):
-        sub_total = 0
-        for k in range(len(operands)):
-            if k == 0:
-                sub_total += int(operands[k])
-            else:
-                if combinations[l][k-1] == "+":
-                    sub_total += int(operands[k])
-                elif combinations[l][k-1] == "*":
-                    sub_total *= int(operands[k])
-                elif combinations[l][k-1] == "|":
-                    sub_total = int(str(sub_total) + operands[k])
+    elif (i,j) in visited:
+        return visited.get((i,j))
+    else:
+        if arr[i+1][j] == '^':
+            count = timelines(i+1, j-1) + timelines(i+1, j+1)
+        else:
+            count = timelines(i+1, j)
 
-        if int(array[i]) == sub_total:
-            total += sub_total
-            break
-        
-
-
+    visited.update({(i,j):count})
+    
+    return count
+    
     
 
-print(total)
+print(timelines(i,j))

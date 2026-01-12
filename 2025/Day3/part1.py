@@ -1,16 +1,24 @@
-import re
-
-input = open("sample.txt", "r")
-text = input.read()
-muls = re.findall("mul\([0-9]{1,3},[0-9]{1,3}\)", text)
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
 total = 0
-for mul in muls:
-    nums = (mul.split(','))
-    num1 = int(re.findall("[0-9]+", nums[0])[0])
-    num2 = int(re.findall("[0-9]+", nums[1])[0])
-    total += num1 * num2
+for num in arr:
+    largest = ""
+    maxim = 0
+    ind = 0
+    for i,digit in enumerate(num[0:-1]):
+        if int(digit) > maxim:
+            maxim = int(digit)
+            ind = i
+        if maxim == 9: break
+    largest += str(maxim)
+    maxim = 0
+    for digit in num[ind+1:len(num)]:
+        if int(digit) > maxim:
+            maxim = int(digit)
+            ind = i
+        if maxim == 9: break
+    largest += str(maxim)
+    total += int(largest)
 
 print(total)
-
-input.close()

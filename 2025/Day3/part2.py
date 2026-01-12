@@ -1,28 +1,22 @@
-import re
-
-input = open("input.txt", "r")
-text = input.read()
-muls_array = re.split("don't\(\)", text)
-
-def calculate_total(text):
-    sub_total = 0
-    muls = re.findall("mul\([0-9]{1,3},[0-9]{1,3}\)", text)
-    if muls != []:
-        for i in range(len(muls)):
-            nums = (muls[i].split(','))
-            num1 = int(re.findall("[0-9]+", nums[0])[0])
-            num2 = int(re.findall("[0-9]+", nums[1])[0])
-            sub_total += num1 * num2
-    return sub_total
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
 total = 0
-for muls in muls_array:
-    if muls == muls_array[0]:
-        total += calculate_total(muls)
-    
-    elif "do()" in muls:
-        enabled = muls.split('do()',1)
-        total += calculate_total(enabled[-1])
-    
+for num in arr:
+    largest = ""
+    maxim = 0
+    ind = -1
+    end = 12
+    while end:
+        for i,digit in enumerate(num[ind+1:len(num)-end+1]):
+            if int(digit) > maxim:
+                maxim = int(digit)
+                max_ind = ind + 1 + i
+            if maxim == 9: break
+        largest += str(maxim)
+        maxim = 0
+        end -= 1
+        ind = max_ind
+    total += int(largest)
+
 print(total)
-input.close()

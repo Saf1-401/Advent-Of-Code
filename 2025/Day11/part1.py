@@ -1,26 +1,32 @@
-input = open("Day11\sample.txt", "r")
-text = input.read()
-array = text.split(' ')
-new_array = []
+from collections import deque
 
-def blink_transformation(array, blinks):
-    if not blinks:
-        return array
+with open("input.txt") as f:
+    arr = f.read().splitlines()
+
+outs = {}
+for item in arr:
+    item = item.split(" ")
+    outs.setdefault(item[0][0:3], []).extend(item[1:])
+
+def bfs(start, goal):
+    q = deque()
+    q.append(start)
+    paths = 0
+
+    while q:
+        cable = q.popleft()
+
+        if cable == goal:
+            paths += 1
+            continue
+
+        for out in outs[cable]:
+            q.append(out)
+
+    return paths
+
+print(bfs('you','out'))
     
-    new_array = []
-    for i in range(len(array)):
-        if array[i] == "0":
-            new_array.append("1")
-        elif len(array[i])%2 == 0:
-            mid = len(array[i])//2
-            new_array.append(str(int(array[i][0:mid])))
-            new_array.append(str(int(array[i][mid:len(array[i])])))
-        else:
-            new_array.append(str(int(array[i])*2024))
-    
-    return blink_transformation(new_array, blinks-1)
 
-array = blink_transformation(array, 1)
-print(len(array))
 
-input.close()
+

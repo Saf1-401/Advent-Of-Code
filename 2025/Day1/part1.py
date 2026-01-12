@@ -1,22 +1,19 @@
-input = open("input.txt", "r")
+f = open("sample.txt")
+arr = f.read().splitlines()
+for i, el in enumerate(arr):
+    if el[0] == 'L':
+        arr[i] = -int(el[1:])
+    else:
+        arr[i] = int(el[1:])
 
-left = []
-right = []
+curr = 50
+zeros = 0
 
-for line in input:
-    left_num = int(line.split()[0])
-    right_num = int(line.split()[1])
-    left.append(left_num)
-    right.append(right_num)
+for num in arr:
+    curr = (curr + num) % 100
+    if curr == 0:
+        zeros += 1
 
-input.close()
-
-left.sort()
-right.sort()
-
-total = 0
-for i in range(len(left)):
-    total += abs(left[i]-right[i])
+print(zeros)
 
 
-print(total)

@@ -1,42 +1,32 @@
-input = open("input.txt", "r")
-text = input.read()
-array = text.split("\n")
+with open("input.txt") as f:
+    arr = f.read().splitlines()
+
+def valid(i,j):
+    if (i < 0 or i >= len(arr)) or (j < 0 or j >= len(arr[i])):
+        return False
+    return True
+
+dirs = [
+        (-1, -1), (-1, 0), (-1, 1),
+        ( 0, -1),          ( 0, 1),
+        ( 1, -1), ( 1, 0), ( 1, 1)
+        ]
+
+def check(i,j):
+    adj = 0
+    for (dir_i, dir_j) in dirs:
+        if valid(i+dir_i, j+dir_j) and arr[i+dir_i][j+dir_j] == '@':
+            adj += 1
+        if adj == 4:
+            return False
+    
+    return True
+
 
 total = 0
-print(text)
-for i in range(len(array)):
-    for j in range(len(array[i])):
-        if len(array[i]) - 4 >= j:
-            if array[i][j:j+4] == "XMAS":
-                total += 1
+for i in range(len(arr)):
+    for j in range(len(arr[i])):
+        if arr[i][j] == '@':
+            if check(i,j): total += 1
 
-        if j >= 3:
-            if array[i][j-3:j+1] == "SAMX":
-                total += 1
-
-        if len(array) - 4 >= i: 
-            if array[i][j]+array[i+1][j]+array[i+2][j]+array[i+3][j] == "XMAS":
-                total += 1
-
-        if i >= 3:
-            if array[i][j]+array[i-1][j]+array[i-2][j]+array[i-3][j] == "XMAS":
-                total += 1
-
-        if len(array[i]) - 4 >= j and len(array) - 4 >= i:
-            if array[i][j]+array[i+1][j+1]+array[i+2][j+2]+array[i+3][j+3] == "XMAS":
-                total += 1
-
-        if j >= 3 and i >= 3:
-            if array[i][j]+array[i-1][j-1]+array[i-2][j-2]+array[i-3][j-3] == "XMAS":
-                total += 1
-
-        if j >= 3 and len(array) - 4 >= i:
-            if array[i][j]+array[i+1][j-1]+array[i+2][j-2]+array[i+3][j-3] == "XMAS":
-                total += 1
-
-        if i >= 3 and len(array[i]) - 4 >= j:
-            if array[i][j]+array[i-1][j+1]+array[i-2][j+2]+array[i-3][j+3] == "XMAS":
-                total += 1
-                
 print(total)
-input.close()

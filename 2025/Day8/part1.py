@@ -1,46 +1,44 @@
-input = open("Day8\input.txt", "r")
-text = input.read()
-array = text.split("\n")
+from collections import deque
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-arr = []
-for i in range(len(array)):
-    for j in range(len(array[i])):
-        if array[i][j] != ".":
-            arr.append((array[i][j], i, j))
+for i,item in enumerate(arr):
+    arr[i] = tuple([int(x) for x in item.split(',')])
 
-arr.sort()
+dists = []
 
-total_set = []
+for i,item1 in enumerate(arr):
+    dist_arr = []
+    for j,item2 in enumerate(arr[i+1:]):
+        x1, y1, z1 = item1
+        x2, y2, z2 = item2
 
-current = (None,None,None)
-i = 0
-while len(arr) > 0:
-    if i == len(arr) or current[0] != arr[i][0]:
-        if i != 0:
-            arr.pop(0)
-            if len(arr) != 0:
-                i = 1
-                current = arr[0]
-        else:
-            current = arr[0]
-            i += 1
-        
-    else:
-        i_diff = arr[i][1] - current[1]
-        j_diff = arr[i][2] - current[2]
+        dist = round(((x2-x1)**2 + (y2-y1)**2 + (z2-z1)**2)**(1/2))
+        dists.append((dist, i, j+i+1))
 
-        node1 = (current[1] - i_diff, current[2] - j_diff)
-        node2 = (arr[i][1]  + i_diff, arr[i][2]  + j_diff)
+dists.sort()
 
-        if node1[0] > -1 and node1[0] < len(array) and node1[1] > -1 and node1[1] < len(array[i]):
-            total_set.append(node1)
-        
-        if node2[0] > -1 and node2[0] < len(array) and node2[1] > -1 and node2[1] < len(array[i]):
-            total_set.append(node2)
-        i += 1
+links = {}
 
+for _, i, j in dists[0:1000]:
+    links.setdefault(i, []).append(j)
+    links.setdefault(j, []).append(i)
 
-    
-print(len(set(total_set)))
+circuits = []
+visited = set()
+q = deque()
+for key in links:
+    q.append(key)
+    circuit = []
+    while q:
+        item = q.popleft()
+        if item not in visited:
+            visited.add(item)
+            circuit.append(item)
+            for link in links[item]:
+                q.append(link)
+                
+    if circuit: circuits.append(circuit)
 
-input.close()
+circuits.sort(key=len, reverse=True)
+print(len(circuits[0])*len(circuits[1])*len(circuits[2]))

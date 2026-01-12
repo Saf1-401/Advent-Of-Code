@@ -1,58 +1,44 @@
-input = open("Day8\input.txt", "r")
-text = input.read()
-array = text.split("\n")
+from collections import deque
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-arr = []
-for i in range(len(array)):
-    for j in range(len(array[i])):
-        if array[i][j] != ".":
-            arr.append((array[i][j], i, j))
+for i,item in enumerate(arr):
+    arr[i] = tuple([int(x) for x in item.split(',')])
 
-arr.sort()
+dists = []
 
-total_set = []
+for i,item1 in enumerate(arr):
+    dist_arr = []
+    for j,item2 in enumerate(arr[i+1:]):
+        x1, y1, z1 = item1
+        x2, y2, z2 = item2
 
-current = (None,None,None)
-i = 0
-while len(arr) > 0:
-    if i == len(arr) or current[0] != arr[i][0]:
-        if i != 0:
-            arr.pop(0)
-            if len(arr) != 0:
-                total_set.append((arr[0][1], arr[0][2]))
-                i = 1
-                current = arr[0]
-        else:
-            current = arr[0]
-            total_set.append((arr[0][1], arr[0][2]))
-            i += 1
-        
-    else:
-        total_set.append((arr[i][1], arr[i][2]))
+        dist = (((x2-x1)**2 + (y2-y1)**2 + (z2-z1)**2)**(1/2))
+        dists.append((dist, i, j+i+1))
 
-        i_diff = arr[i][1] - current[1]
-        j_diff = arr[i][2] - current[2]
+dists.sort()
+links = {}
 
-        
-        i1 = current[1] - i_diff
-        j1 = current[2] - j_diff
-        while i1 > -1 and i1 < len(array) and j1 > -1 and j1 < len(array[i1]):
-            node = (i1, j1)
-            total_set.append(node)
-            i1 -= i_diff
-            j1 -= j_diff
-
-        i1 = arr[i][1]  + i_diff
-        j1 = arr[i][2]  + j_diff
-        while i1 > -1 and i1 < len(array) and j1 > -1 and j1 < len(array[i1]):
-            node = (i1, j1)
-            total_set.append(node)
-            i1 += i_diff
-            j1 += j_diff
-
-        i += 1
+def full():
+    q = deque([list(links.keys())[0]])
+    visited = set()
+    total = 0
+    while q:
+        item = q.popleft()
+        if item not in visited:
+            visited.add(item)
+            total += 1
+            for link in links[item]:
+                q.append(link)
+    
+    return total == len(arr)
 
 
-print(len(set(total_set)))
+for _, i, j in dists:
+    links.setdefault(i, []).append(j)
+    links.setdefault(j, []).append(i)
+    if full():
+        print(arr[i][0]*arr[j][0])
+        break
+    
 
-input.close()

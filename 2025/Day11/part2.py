@@ -1,35 +1,34 @@
-input = open("Day11\input.txt", "r")
-text = input.read()
-array = text.split(' ')
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-memo = {}
+outs = {}
+for item in arr:
+    item = item.split(" ")
+    outs.setdefault(item[0][0:3], []).extend(item[1:])
 
-def blink_transformation(num, blinks, sub_total):
-    if not blinks:
-        memo.update({num + "_" + str(blinks): 1})
-        return 1
+visited = {}
+
+def dfs(cable, goal, flag1, flag2):
+    if cable == goal:
+        if flag1 and flag2:
+            return 1  
+        else: return 0
     
-    if memo.get(num + "_" + str(blinks)):
-        return memo.get(num + "_" + str(blinks))
-    elif num == "0":
-        sub_total = blink_transformation("1", blinks-1, sub_total)
-    elif len(num)%2 == 0:
-        mid = len(num)//2
-        sub1 = blink_transformation(str(int(num[0:mid])), blinks - 1, sub_total+1)
-        sub2 = blink_transformation(str(int(num[mid:len(num)])), blinks -1, sub_total+1)
-        sub_total = sub1 + sub2
+    elif (cable, flag1, flag2) in visited:
+        return visited[(cable, flag1, flag2)]
     else:
-        sub_total = blink_transformation(str(int(num)*2024), blinks - 1, sub_total)
+        count = 0
+        for out in outs.get(cable, []):
+            new_flag1 = flag1 or (out == 'dac')
+            new_flag2 = flag2 or (out == 'fft')
+            count += dfs(out, goal, new_flag1, new_flag2)
 
-    memo.update({num + "_" + str(blinks): sub_total})
-    return memo.get(num + "_" + str(blinks))
+    visited[(cable, flag1, flag2)] = count
+    return count
 
-total =  0
-for num in array:
-    total += blink_transformation(num, 75, 0)
+print(dfs('svr', 'out', False, False))
 
-print(total)
+    
 
 
 
-input.close()

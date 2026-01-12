@@ -1,31 +1,24 @@
-import re
-import itertools
+from collections import deque
 
-input = open("Day7\input.txt", "r")
-text = input.read()
-array = re.split("[:\n]", text)
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-total = 0 
-operations = ['+','*']
-for i in range(0, len(array)-1, 2):
-    operands = array[i+1].split()
-    combinations = list(itertools.product(operations, repeat=len(operands)-1))
-    for j in range(len(combinations)): 
-        combinations[j] = ''.join(combinations[j])    
-
-    for l in range(len(combinations)):
-        sub_total = 0
-        for k in range(len(operands)):
-            if k == 0:
-                sub_total += int(operands[k])
-            else:
-                if combinations[l][k-1] == "+":
-                    sub_total += int(operands[k])
-                elif combinations[l][k-1] == "*":
-                    sub_total *= int(operands[k])
-
-        if int(array[i]) == sub_total:
-            total += sub_total
-            break
+start = (0,arr[0].find('S'))
+q = deque([start])
+visited = set([])
+total = 0
+while q:
+    i,j = q.popleft()
+    if (i, j) not in visited and i+1 < len(arr):
+        visited.add((i, j))
+        if arr[i+1][j] == '^':
+            if (i+1, j-1) not in visited:
+                q.append((i+1, j-1))
+            if (i+1, j-+1) not in visited:
+                q.append((i+1, j+1))
+            total += 1
+        else:
+            if (i+1, j) not in visited:
+                q.append((i+1, j))
 
 print(total)

@@ -1,38 +1,56 @@
-input = open("Day10\input.txt", "r")
-text = input.read()
-array = text.split("\n")
+from collections import deque
 
-trailheads = []
+with open("input.txt") as f:
+    arr = f.read().splitlines()
 
-for i in range(len(array)):
-    for j in range(len(array[i])):
-        if array[i][j] == "0":
-            trailheads.append((i,j))
+for i, row in enumerate(arr):
+    arr[i] = row.split(' ')
+    arr[i] = arr[i][:-1]
 
-endpoints = []
+for i, row in enumerate(arr):
+    for j, item in enumerate(row):
+        if j > 0: arr[i][j] = tuple(map(int, item[1:-1].split(','))) 
+        else: arr[i][j] = item[1:-1]
 
-def find_trails(i,j):
-    if array[i][j] == "9":
-        endpoints.append((i,j))
-    
-    current = int(array[i][j])
-    
-    if i != len(array) -1 and array[i+1][j] != "." and int(array[i+1][j]) == current + 1:
-        find_trails(i+1,j)
-    if i != 0 and array[i-1][j] != "." and int(array[i-1][j]) == current + 1:
-        find_trails(i-1,j)
-    if j != len(array[i]) -1 and array[i][j+1] != "." and int(array[i][j+1]) == current + 1:
-        find_trails(i,j+1)
-    if j != 0 and array[i][j-1] != "." and int(array[i][j-1]) == current + 1:
-        find_trails(i,j-1)
+
+def bfs(start, goal):
+    visited = set()
+    q = deque()
+
+    q.append(([0] * len(goal), 0))
+
+    while q:
+        config, press = q.popleft()
+
+        if config == goal:
+            return press
+
+        for buttons in start:
+
+            new_config = config[:]
+            for button in buttons:
+                new_config[button] = 1 - new_config[button]
+
+            if tuple(new_config) in visited:
+                continue
+
+            visited.add(tuple(new_config))
+            q.append((new_config, press + 1))
 
 total = 0
-for i in range(len(trailheads)):
-    find_trails(trailheads[i][0], trailheads[i][1])
-    total += len(list(set(endpoints)))
-    endpoints = []
+for mach in arr:
+    start = mach[1:]
+    config = mach[0]
+    goal = []
+    for item in config:
+        if item == '.': goal.append(0)
+        else: goal.append(1)
+    total += bfs(start,goal)
 
 print(total)
 
 
-input.close()
+    
+
+
+
